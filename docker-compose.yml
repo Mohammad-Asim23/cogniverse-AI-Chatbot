@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - backend_uploads:/app/uploads
+      - backend_vector_store:/app/vector_store
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - FRONTEND_URL=http://localhost:3000
+    env_file:
+      - ./backend/.env
+    restart: unless-stopped
+    networks:
+      - cogniverse
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - cogniverse
+
+volumes:
+  backend_uploads:
+  backend_vector_store:
+
+networks:
+  cogniverse:
+    driver: bridge
+
